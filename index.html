@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>竞赛词汇电子辞典 - 测试版</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        :root { --primary-color: #003366; --accent-color: #e6f0fa; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background-color: #f5f7f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { text-align: center; color: var(--primary-color); margin-bottom: 30px; }
+        
+        /* 筛选区样式 */
+        .filter-panel { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        select, input { width: 100%; padding: 12px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; transition: border 0.3s; box-sizing: border-box; }
+        select:focus, input:focus { border-color: var(--primary-color); }
+        .search-bar { border: 2px solid var(--primary-color); font-weight: bold; }
+
+        /* 词汇卡片样式 */
+        .word-card { background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 6px solid var(--primary-color); box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .word-card:hover { transform: translateY(-2px); }
+        .word-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .english-text { font-size: 20px; font-weight: bold; color: var(--primary-color); margin: 0; }
+        .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tag { font-size: 11px; padding: 3px 8px; border-radius: 4px; background: var(--accent-color); color: var(--primary-color); font-weight: 600; }
+        .chinese-text { font-size: 16px; color: #555; line-height: 1.6; }
+        
+        .empty-state { text-align: center; padding: 50px; color: #999; }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <h1>📘 竞赛词汇电子辞典</h1>
+
+        <div class="filter-panel">
+            <div class="filter-row">
+                <select v-model="selectedProject">
+                    <option value="">所有项目 (Project)</option>
+                    <option v-for="p in projects" :value="p">{{p}}</option>
+                </select>
+
+                <select v-model="selectedGroup" :disabled="selectedProject && selectedProject !== 'IEO'">
+                    <option value="">所有组别 (Group)</option>
+                    <option v-for="g in groups" :value="g">{{g}}</option>
+                </select>
+
+                <select v-model="selectedModule">
+                    <option value="">所有模块 (Module)</option>
+                    <option v-for="m in modules" :value="m">{{m}}</option>
+                </select>
+            </div>
+
+            <input type="text" class="search-bar" v-model="searchQuery" placeholder="🔍 搜索英文单词或中文解析...">
+        </div>
+
+        <div v-if="filteredWords.length > 0">
+            <div v-for="word in filteredWords" :key="word.english + word.project + word.group" class="word-card">
+                <div class="word-header">
+                    <h3 class="english-text">{{ word.english }}</h3>
+                    <div class="tags">
+                        <span class="tag">{{ word.project }}</span>
+                        <span class="tag">{{ word.group }}</span>
+                        <span class="tag">{{ word.module }}</span>
+                    </div>
+                </div>
+                <div class="chinese-text">{{ word.chinese }}</div>
+            </div>
+        </div>
+        
+        <div v-else class="empty-state">
+            没有找到匹配的词汇，换个关键词试试？
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+        createApp({
+            data() {
+                return {
+                    searchQuery: '',
+                    selectedProject: '',
+                    selectedGroup: '',
+                    selectedModule: '',
+                    projects: ['IEO', 'CEFC', 'YIS', 'LSE'],
+                    groups: ['初中组', '高中组', '通用'],
+                    modules: ['基础经济学', '宏观经济学', '微观经济学', '金融学', '会计学', '国际经济学', '量化统计'],
+                    
+                    // 这里是模拟的附件词汇数据
+                    words: [
+                        { english: 'Opportunity Cost', chinese: '机会成本：为了得到某种东西所必须放弃的最大代价。', project: 'IEO', group: '高中组', module: '基础经济学' },
+                        { english: 'Comparative Advantage', chinese: '比较优势：如果一个生产者在生产某种物品时能够放弃更少的其他物品，即生产该物品的机会成本较小。', project: 'IEO', group: '初中组', module: '国际经济学' },
+                        { english: 'Price Elasticity of Demand', chinese: '需求价格弹性：衡量需求量对价格变动的反应程度。', project: 'LSE', group: '通用', module: '微观经济学' },
+                        { english: 'Efficient Market Hypothesis', chinese: '有效市场假说：认为股票价格反映了关于一种资产的所有已知信息的理论。', project: 'CEFC', group: '通用', module: '金融学' },
+                        { english: 'Balance Sheet', chinese: '资产负债表：反映企业在某一特定日期财务状况的报表。', project: 'YIS', group: '通用', module: '会计学' },
+                        { english: 'Standard Deviation', chinese: '标准差：一种衡量数据分布离散程度的统计指标。', project: 'LSE', group: '通用', module: '量化统计' },
+                        { english: 'Fiscal Policy', chinese: '财政政策：政府通过改变支出和税收来影响宏观经济的政策。', project: 'CEFC', group: '通用', module: '宏观经济学' }
+                    ]
+                }
+            },
+            watch: {
+                // 如果选择了非IEO项目，组别自动切换为“通用”
+                selectedProject(newVal) {
+                    if (newVal && newVal !== 'IEO') {
+                        this.selectedGroup = '通用';
+                    } else if (newVal === 'IEO') {
+                        this.selectedGroup = '';
+                    }
+                }
+            },
+            computed: {
+                filteredWords() {
+                    return this.words.filter(w => {
+                        const s = this.searchQuery.toLowerCase();
+                        // 搜索逻辑：匹配英文或中文
+                        const matchesSearch = w.english.toLowerCase().includes(s) || w.chinese.includes(s);
+                        
+                        // 筛选逻辑
+                        const matchesProject = this.selectedProject ? w.project === this.selectedProject : true;
+                        const matchesGroup = this.selectedGroup ? w.group === this.selectedGroup : true;
+                        const matchesModule = this.selectedModule ? w.module === this.selectedModule : true;
+
+                        return matchesSearch && matchesProject && matchesGroup && matchesModule;
+                    });
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
